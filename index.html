@@ -19,7 +19,8 @@ a{color:#E07B00}a:hover{color:#F5A623}
  form{padding:24px!important}
  h1{font-size:clamp(40px,11vw,64px)!important}
  h2{font-size:clamp(34px,9vw,48px)!important}
- .book-btn{padding:18px 32px!important}
+ .bk{flex-direction:column!important;align-items:stretch!important}
+ .bk button{width:100%}
  .meet-photos{padding:24px 24px 0!important}
  .meet-text{padding:28px 24px 32px!important}
 }
@@ -47,10 +48,38 @@ img{max-width:100%}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
 <h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clamp(56px, 7.5vw, 112px); line-height: 1; color: #FFFFFF">Every arrival, arranged.</h1>
 <p style="margin: 0; font-size: 21px; line-height: 1.6; color: #F5F3EF; max-width: 760px">Arivo connects licensed local transport companies with hotels, events and travellers through one simple booking and payment system.</p>
-<div style="margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 14px">
-<a class="book-btn" href="https://transfer.arivohotel.com/transport" style="background: #E07B00; color: #FFFFFF; text-decoration: none; font-weight: 500; letter-spacing: 1px; font-size: 19px; padding: 22px 48px; border-radius: 6px">Book your transfer</a>
-<span style="font-size: 15px; color: #F5F3EF">Airport transfers and hourly hire in Phuket and Bangkok</span>
+<form id="bookBar" class="bk" action="https://transfer.arivohotel.com/book" method="get" style="width: 100%; max-width: 860px; margin-top: 44px; background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; text-align: left; box-shadow: 0 18px 40px rgba(13,24,32,0.35)">
+<div style="flex: 1 1 auto; min-width: 0; position: relative; border: 1px solid #C9C3B8; border-radius: 10px; padding: 10px 16px; display: flex; flex-direction: column; gap: 2px; color: #1C2B3A">
+<label for="hotelInput" style="font-size: 13px">Where are you staying?</label>
+<input id="hotelInput" type="text" placeholder="Type your hotel name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hotelList" style="font: inherit; font-size: 18px; font-weight: 400; color: #1C2B3A; border: 0; background: transparent; padding: 2px 0; outline: none; width: 100%">
+<input type="hidden" name="hotel" id="hotelId">
+<div id="hotelList" role="listbox" hidden style="position: absolute; left: 0; top: calc(100% + 6px); z-index: 25; width: 100%; max-height: 340px; overflow-y: auto; background: #FFFFFF; border-radius: 12px; box-shadow: 0 18px 40px rgba(28,43,58,0.25); padding: 8px"></div>
 </div>
+<button type="submit" style="flex: 0 0 auto; background: #E07B00; color: #FFFFFF; border: 0; border-radius: 10px; font: inherit; font-weight: 500; letter-spacing: 1px; font-size: 18px; padding: 22px 36px; cursor: pointer">Find rides</button>
+</form>
+<p id="bookMsg" role="status" style="margin: 12px 0 0; min-height: 24px; font-size: 15px; color: #F5F3EF">Airport transfers and hourly hire for Arivo partner hotels in Phuket and Bangkok</p>
+<script>
+(function(){
+var H=[["homa-cherngtalay","HOMA Cherngtalay","Phuket"],["kora-beach-resort-phuket","Kora Beach Resort Phuket","Phuket"],["twinpalms-treehouses","Twinpalms Treehouses","Phuket"],["hotel-indigo-patong","Hotel Indigo Patong","Phuket"],["homa-phuket-town","HOMA Phuket Town","Phuket"],["homa-chalong","HOMA Chalong Bay","Phuket"],["lohas","Lohas Residences","Bangkok"],["bangkok-city-rama9","Bangkok City Rama9","Bangkok"]];
+var inp=document.getElementById("hotelInput"),id=document.getElementById("hotelId"),list=document.getElementById("hotelList"),form=document.getElementById("bookBar"),msg=document.getElementById("bookMsg");
+var pin='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6B78" stroke-width="1.7" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function norm(t){return t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function show(){var q=norm(inp.value);var m=H.filter(function(h){return !q||norm(h[1]+" "+h[2]).indexOf(q)>-1;});
+list.innerHTML="";
+if(!m.length){list.innerHTML='<p style="margin:0;padding:12px;font-size:15px;color:#5E6B78">No partner hotel found. Email <a href="mailto:info@arivohotel.com">info@arivohotel.com</a> and we will help.</p>';}
+m.forEach(function(h){var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.style.cssText="width:100%;display:flex;gap:12px;align-items:flex-start;padding:12px;border:0;border-radius:8px;background:transparent;font:inherit;color:#1C2B3A;text-align:left;cursor:pointer";
+b.innerHTML=pin+'<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500"></span><span style="font-size:14px;color:#5E6B78"></span></span>';
+b.querySelectorAll("span span")[0].textContent=h[1];b.querySelectorAll("span span")[1].textContent=h[2];
+b.onmouseenter=function(){b.style.background="#F5F3EF"};b.onmouseleave=function(){b.style.background="transparent"};
+b.onmousedown=function(e){e.preventDefault();pick(h)};b.onclick=function(){pick(h)};list.appendChild(b);});
+list.hidden=false;inp.setAttribute("aria-expanded","true");}
+function hide(){list.hidden=true;inp.setAttribute("aria-expanded","false");}
+function pick(h){inp.value=h[1];id.value=h[0];hide();msg.textContent="Airport transfers and hourly hire for Arivo partner hotels in Phuket and Bangkok";}
+inp.addEventListener("focus",show);inp.addEventListener("input",function(){id.value="";show();});inp.addEventListener("blur",function(){setTimeout(hide,150)});
+form.addEventListener("submit",function(e){if(!id.value){var q=norm(inp.value);var m=H.filter(function(h){return q&&norm(h[1]).indexOf(q)>-1;});if(m.length===1){pick(m[0]);}}
+if(!id.value){e.preventDefault();msg.textContent="Please choose your hotel from the list.";inp.focus();}});
+})();
+</script>
 <div style="margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 44px; font-size: 17px; color: #FFFFFF">
 <span style="display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="1.8" aria-hidden="true" style="flex: 0 0 auto"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Instant booking confirmation</span>
 <span style="display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="1.8" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Licensed local partners</span>
