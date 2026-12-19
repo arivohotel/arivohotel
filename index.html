@@ -57,10 +57,10 @@ img{max-width:100%}
 </div>
 <button type="submit" style="flex: 0 0 auto; background: #E07B00; color: #FFFFFF; border: 0; border-radius: 10px; font: inherit; font-weight: 500; letter-spacing: 1px; font-size: 18px; padding: 22px 36px; cursor: pointer">Find rides</button>
 </form>
-<p id="bookMsg" role="status" style="margin: 12px 0 0; min-height: 24px; font-size: 15px; color: #F5F3EF">Airport transfers and hourly hire for Arivo partner hotels in Phuket and Bangkok</p>
+<p id="bookMsg" role="status" style="margin: 12px 0 0; min-height: 24px; font-size: 15px; color: #F5F3EF">Airport transfers and hourly hire in Phuket and Bangkok</p>
 <script>
 (function(){
-var H=[["homa-cherngtalay","HOMA Cherngtalay","Phuket"],["kora-beach-resort-phuket","Kora Beach Resort Phuket","Phuket"],["twinpalms-treehouses","Twinpalms Treehouses","Phuket"],["hotel-indigo-patong","Hotel Indigo Patong","Phuket"],["homa-phuket-town","HOMA Phuket Town","Phuket"],["homa-chalong","HOMA Chalong Bay","Phuket"],["lohas","Lohas Residences","Bangkok"],["bangkok-city-rama9","Bangkok City Rama9","Bangkok"]];
+var H=[["preview-test-hotel","Preview Test Hotel","Bangkok"]];
 var inp=document.getElementById("hotelInput"),id=document.getElementById("hotelId"),list=document.getElementById("hotelList"),form=document.getElementById("bookBar"),msg=document.getElementById("bookMsg");
 var pin='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6B78" stroke-width="1.7" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function norm(t){return t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
@@ -74,7 +74,7 @@ b.onmouseenter=function(){b.style.background="#F5F3EF"};b.onmouseleave=function(
 b.onmousedown=function(e){e.preventDefault();pick(h)};b.onclick=function(){pick(h)};list.appendChild(b);});
 list.hidden=false;inp.setAttribute("aria-expanded","true");}
 function hide(){list.hidden=true;inp.setAttribute("aria-expanded","false");}
-function pick(h){inp.value=h[1];id.value=h[0];hide();msg.textContent="Airport transfers and hourly hire for Arivo partner hotels in Phuket and Bangkok";}
+function pick(h){inp.value=h[1];id.value=h[0];hide();msg.textContent="Airport transfers and hourly hire in Phuket and Bangkok";}
 inp.addEventListener("focus",show);inp.addEventListener("input",function(){id.value="";show();});inp.addEventListener("blur",function(){setTimeout(hide,150)});
 form.addEventListener("submit",function(e){if(!id.value){var q=norm(inp.value);var m=H.filter(function(h){return q&&norm(h[1]).indexOf(q)>-1;});if(m.length===1){pick(m[0]);}}
 if(!id.value){e.preventDefault();msg.textContent="Please choose your hotel from the list.";inp.focus();}});
