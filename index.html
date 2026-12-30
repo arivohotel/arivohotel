@@ -62,12 +62,16 @@ img{max-width:100%}
 <script>
 (function(){
 // Hotel names come from the live list on transfer.arivohotel.com (Hotels & prices > Hotel list)
+// Hotels of these pages open on the main booking page with the hotel name, which then picks the right airport
+var S="samui-airport-transfer",G={"samui-airport-transfer":"Koh Samui","krabi-airport-transfer":"Krabi"};
 var P="phuket-airport-transfer",H=[],DEF="Airport transfers in Phuket, Khao Lak, Krabi, Koh Samui and Bangkok";
-fetch("https://transfer.arivohotel.com/api/book?stays="+P).then(function(r){return r.json()}).then(function(j){H=(j.stays||[]).map(function(s){return [s[2]||P,s[0],s[2]?"Own booking page":s[1]||"Price on request"]});if(document.activeElement===inp)show();}).catch(function(){});
+fetch("https://transfer.arivohotel.com/api/book?stays="+P).then(function(r){return r.json()}).then(function(j){H=(j.stays||[]).map(function(s){return G[s[2]]?[P,s[0],G[s[2]]]:[s[2]||P,s[0],s[2]?"Phuket":s[1]||"Price on request"]});if(document.activeElement===inp)show();
+return fetch("https://transfer.arivohotel.com/api/book?stays="+S).then(function(r){return r.json()}).then(function(j){var A={};(j.stays||[]).forEach(function(s){A[s[0]]=s[1]});H.forEach(function(h){if(h[2]===G[S]&&A[h[1]])h[2]=A[h[1]]+", "+G[S]});if(document.activeElement===inp&&!id.value)show();});}).catch(function(){});
 var inp=document.getElementById("hotelInput"),id=document.getElementById("hotelId"),place=document.getElementById("hotelPlace"),list=document.getElementById("hotelList"),form=document.getElementById("bookBar"),msg=document.getElementById("bookMsg");
 var pin='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6B78" stroke-width="1.7" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function norm(t){return t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'\u2019.]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
-function find(q){if(q.length<2)return [];var w=q.split(" ");return H.filter(function(h){var n=" "+norm(h[1]+" "+h[2]);return w.every(function(x){return n.indexOf(" "+x)>-1})}).sort(function(a,b){return (norm(b[1]).indexOf(q)===0)-(norm(a[1]).indexOf(q)===0)||a[1].localeCompare(b[1],"en")});}
+function find(q){if(q.length<2)return [];var w=q.split(" ");return H.filter(function(h){var n=" "+norm(h[1]+" "+h[2]);return w.every(function(x){return n.indexOf(" "+x)>-1})}).sort(function(a,b){return whole(b,w)-whole(a,w)||(norm(b[1]).indexOf(q)===0)-(norm(a[1]).indexOf(q)===0)||a[1].localeCompare(b[1],"en")});}
+function whole(h,w){var n=norm(h[1]).split(" ");return w.filter(function(x){return n.indexOf(x)>-1}).length;}
 function show(){var q=norm(inp.value);if(q.length<2){hide();return;}var m=find(q).slice(0,8);
 list.innerHTML="";
 if(!m.length){hide();msg.textContent=H.length?"This hotel is not in our list yet. Tap Find rides to ask for a price.":DEF;return;}
@@ -81,7 +85,7 @@ list.hidden=false;inp.setAttribute("aria-expanded","true");}
 function hide(){list.hidden=true;inp.setAttribute("aria-expanded","false");}
 function pick(h){inp.value=h[1];id.value=h[0];hide();msg.textContent=DEF;}
 inp.addEventListener("focus",show);inp.addEventListener("input",function(){id.value="";show();});inp.addEventListener("blur",function(){setTimeout(hide,150)});
-form.addEventListener("submit",function(e){if(!id.value){var m=find(norm(inp.value));if(m.length===1){pick(m[0]);}}
+form.addEventListener("submit",function(e){if(!id.value){var w=norm(inp.value).split(" "),m=find(w.join(" ")),x=m.filter(function(h){return whole(h,w)===w.length});if(m.length===1)pick(m[0]);else if(x.length===1&&w.length>1)pick(x[0]);}
 if(!id.value&&inp.value.trim().length<3){e.preventDefault();msg.textContent="Please type your hotel name.";inp.focus();return;}
 if(!id.value){id.value=P;}
 place.value=inp.value.trim();place.disabled=id.value!==P;});
